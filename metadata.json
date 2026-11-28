@@ -1,0 +1,6 @@
+{
+  "name": "FixIt Campus",
+  "description": "Campus issue reporting board for COMSATS University Lahore students and maintenance staff.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

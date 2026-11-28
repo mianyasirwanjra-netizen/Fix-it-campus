@@ -1,0 +1,96 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidLocation(val) {
+      return val is string && val in [
+        'Library',
+        'Cafeteria',
+        'Hostel',
+        'Academic Block',
+        'Washrooms',
+        'Parking',
+        'Other'
+      ];
+    }
+
+    function isValidCategory(val) {
+      return val is string && val in [
+        'Electrical',
+        'Plumbing',
+        'Cleanliness',
+        'Furniture',
+        'Safety',
+        'Other'
+      ];
+    }
+
+    function isValidUrgency(val) {
+      return val is string && val in ['Low', 'Medium', 'High'];
+    }
+
+    function isValidStatus(val) {
+      return val is string && val in ['Reported', 'In Progress', 'Fixed'];
+    }
+
+    function isValidPhoto(data) {
+      return !('photoDataUrl' in data) || (
+        data.photoDataUrl is string && (
+          (data.photoDataUrl.size() <= 450000 &&
+           data.photoDataUrl.matches('^data:image\\/(jpeg|jpg|png|webp);base64,[A-Za-z0-9+/=]+$')) ||
+          (data.photoDataUrl.size() <= 200 &&
+           data.photoDataUrl.matches('^\\/src\\/assets\\/images\\/[a-zA-Z0-9_]+\\.jpg$'))
+        )
+      );
+    }
+
+    function isValidReport(data) {
+      return data.keys().hasAll(['location', 'description', 'category', 'urgency', 'status', 'createdAt']) &&
+        data.keys().hasOnly(['location', 'description', 'category', 'urgency', 'status', 'createdAt', 'photoDataUrl']) &&
+        isValidLocation(data.location) &&
+        data.description is string && data.description.size() >= 5 && data.description.size() <= 500 &&
+        isValidCategory(data.category) &&
+        isValidUrgency(data.urgency) &&
+        isValidStatus(data.status) &&
+        data.createdAt is timestamp &&
+        isValidPhoto(data);
+    }
+
+    match /reports/{reportId} {
+      allow get: if isValidId(reportId);
+      allow list: if request.query.limit <= 200;
+
+      allow create: if isValidId(reportId) &&
+        isValidReport(incoming()) &&
+        incoming().status == 'Reported' &&
+        incoming().createdAt == request.time;
+
+      allow update: if isValidId(reportId) &&
+        isValidReport(incoming()) &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['status']) &&
+        incoming().location == existing().location &&
+        incoming().description == existing().description &&
+        incoming().category == existing().category &&
+        incoming().urgency == existing().urgency &&
+        incoming().createdAt == existing().createdAt;
+
+      allow delete: if false;
+    }
+  }
+}

@@ -1,0 +1,87 @@
+{
+  "entities": {
+    "Report": {
+      "title": "Campus Issue Report",
+      "description": "A maintenance or facility issue report submitted by a COMSATS Lahore student.",
+      "type": "object",
+      "properties": {
+        "photoDataUrl": {
+          "type": "string",
+          "description": "Optional compressed base64 data URL (JPEG, PNG, or WebP) or bundled asset path of the issue photo.",
+          "maxLength": 450000,
+          "pattern": "^(data:image\\/(jpeg|jpg|png|webp);base64,[A-Za-z0-9+/=]+|\\/src\\/assets\\/images\\/[a-zA-Z0-9_]+\\.jpg)$"
+        },
+        "location": {
+          "type": "string",
+          "description": "Campus location where the issue occurred.",
+          "enum": [
+            "Library",
+            "Cafeteria",
+            "Hostel",
+            "Academic Block",
+            "Washrooms",
+            "Parking",
+            "Other"
+          ]
+        },
+        "description": {
+          "type": "string",
+          "description": "Short student description of the issue.",
+          "minLength": 5,
+          "maxLength": 500
+        },
+        "category": {
+          "type": "string",
+          "description": "Issue category (suggested by Gemini and confirmed or edited by student).",
+          "enum": [
+            "Electrical",
+            "Plumbing",
+            "Cleanliness",
+            "Furniture",
+            "Safety",
+            "Other"
+          ]
+        },
+        "urgency": {
+          "type": "string",
+          "description": "Urgency level (suggested by Gemini and confirmed or edited by student).",
+          "enum": [
+            "Low",
+            "Medium",
+            "High"
+          ]
+        },
+        "status": {
+          "type": "string",
+          "description": "Current resolution status managed by staff.",
+          "enum": [
+            "Reported",
+            "In Progress",
+            "Fixed"
+          ]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the report was submitted."
+        }
+      },
+      "required": [
+        "location",
+        "description",
+        "category",
+        "urgency",
+        "status",
+        "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/reports/{reportId}": {
+      "schema": {
+        "$ref": "#/entities/Report"
+      },
+      "description": "Public campus issue reports board for COMSATS Lahore."
+    }
+  }
+}

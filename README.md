@@ -1,11 +1,25 @@
-<div align="center">
+# FixIt Campus — COMSATS Lahore
 
-<img width="1200" height="475" alt="GHBanner" src="https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6" />
+A mobile-friendly campus issue reporting app for COMSATS University Lahore students and maintenance staff.
 
-  <h1>Built with AI Studio</h2>
+## Staff Admin Password
 
-  <p>The fastest path from prompt to production with Gemini.</p>
+- **Admin Screen:** Click **Staff Admin** in the top navigation bar (or visit `/admin`).
+- **Password:** `admin123` (can be overridden via `ADMIN_PASSWORD` in your environment secrets).
 
-  <a href="https://aistudio.google.com/apps">Start building</a>
+## Core Workflow
 
-</div>
+1. Students tap **Report an Issue**, upload a photo, select a campus location (`Library`, `Cafeteria`, `Hostel`, `Academic Block`, `Washrooms`, `Parking`, `Other`), and add a short description.
+2. **Gemini** analyzes the photo and description on the server (`/api/analyze`) and suggests a **Category** (`Electrical`, `Plumbing`, `Cleanliness`, `Furniture`, `Safety`, `Other`) and **Urgency** (`Low`, `Medium`, `High`). Students can accept or change both before submitting, or continue manually if analysis is unavailable.
+3. Submitted reports are stored in **Cloud Firestore** and appear immediately on the public board with photo, location, category, urgency, date, and status.
+4. Students can filter the board by **Status**, **Category**, and **Location**.
+5. Staff sign in on **Staff Admin** with `admin123` to update report statuses between `Reported`, `In Progress`, and `Fixed`.
+
+## Local Development
+
+```bash
+npm install
+npm run dev
+```
+
+Open `http://localhost:3000`.
